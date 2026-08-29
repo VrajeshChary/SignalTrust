@@ -268,7 +268,6 @@ body {
     letter-spacing: -0.03em;
 }
 
-/* Consensus Meter */
 .consensus-meter {
     margin-top: 20px;
     padding: 16px;
@@ -443,7 +442,6 @@ body {
     font-weight: bold;
 }
 
-/* AI Fraud Analyzer & Form Styles */
 .text-input {
     background: transparent;
     color: var(--text);
@@ -506,7 +504,6 @@ body {
     font-weight: 700;
 }
 
-/* AI Council Pipeline & Agent Grid */
 .ai-council-diagram {
     margin-top: 20px;
     padding: 16px;
@@ -614,7 +611,6 @@ body {
     font-size: 11px;
 }
 
-/* Professional AI Council Consensus Meter */
 .consensus-meter-pro {
     margin-top: 14px;
     padding: 16px;
@@ -716,11 +712,7 @@ body {
     background: var(--signal);
 }
 
-/* ==========================================================================
-   Responsive Design Breakpoints (Desktop, Tablet, Mobile)
-   ========================================================================== */
 
-/* Tablet & Smaller Laptops (< 1024px) */
 @media (max-width: 1024px) {
     .shell {
         padding: 24px 32px;
@@ -758,7 +750,6 @@ body {
     }
 }
 
-/* Mobile & Small Tablet Breakpoint (< 768px) */
 @media (max-width: 768px) {
     .shell {
         padding: 20px 18px;
@@ -916,7 +907,6 @@ body {
     }
 }
 
-/* Extra Small Mobile (< 480px) */
 @media (max-width: 480px) {
     .shell {
         padding: 14px 12px;

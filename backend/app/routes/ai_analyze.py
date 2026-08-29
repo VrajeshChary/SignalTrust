@@ -14,7 +14,6 @@ def ai_analyze_transaction(
 ):
     tx = request_in.transaction
 
-    # 1. Analyze transaction via OpenRouter AI Agent
     ai_result = openrouter_agent.analyze_transaction(tx)
     llm_signal = {
         "name": ai_result.get("agent_name", "OpenRouterFraudAgent"),
@@ -22,7 +21,6 @@ def ai_analyze_transaction(
         "prediction": str(ai_result.get("prediction", "SAFE")).upper(),
     }
 
-    # 2. Analyze transaction via deterministic Risk Agents
     risk_evals = risk_agents.evaluate_risk_agents(tx)
     risk_signals = [
         {
@@ -33,13 +31,10 @@ def ai_analyze_transaction(
         for r in risk_evals
     ]
 
-    # 3. Combine all 4 signals
     combined_signals = [llm_signal, *risk_signals]
 
-    # 4. Determine ground truth target
     actual = request_in.actual_result or llm_signal["prediction"]
 
-    # 5. Settle decisions, Shapley attribution, and tokenomics across all 4 agents
     settlement = settlement_service.settle_signal_decision(
         signals=combined_signals,
         actual_result=actual,
@@ -47,7 +42,6 @@ def ai_analyze_transaction(
     )
 
     all_agents_settlement = settlement.get("agents", [])
-    # Find OpenRouter agent settlement item for main summary fields
     llm_agent_settlement = next(
         (a for a in all_agents_settlement if a.get("name") == "OpenRouterFraudAgent"),
         all_agents_settlement[0] if all_agents_settlement else {}

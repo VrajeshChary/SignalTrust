@@ -36,11 +36,9 @@ def get_predefined_agents() -> List[Dict[str, str]]:
 
 
 def reset_demo_agents(db: Session) -> Tuple[List[Agent], int]:
-    # Delete all decision records
     cleared_count = db.query(Decision).count()
     db.query(Decision).delete(synchronize_session=False)
 
-    # Delete non-demo agents to ensure clean state with only 4 official agents
     predefined_names = [meta["name"] for meta in PREDEFINED_AGENTS]
     db.query(Agent).filter(Agent.name.notin_(predefined_names)).delete(synchronize_session=False)
 

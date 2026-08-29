@@ -25,7 +25,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS Configuration
 environment = os.getenv("ENVIRONMENT", "development").lower()
 frontend_url = os.getenv("FRONTEND_URL", "").strip()
 cors_origins_env = os.getenv("CORS_ORIGINS", "").strip()
@@ -46,7 +45,6 @@ if cors_origins_env:
         if cleaned and cleaned not in origins:
             origins.append(cleaned)
 
-# In development mode without specific frontend config, allow all origins
 if environment == "development" and not frontend_url and not cors_origins_env:
     allow_origins = ["*"]
 else:

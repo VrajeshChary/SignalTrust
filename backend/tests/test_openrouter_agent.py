@@ -5,7 +5,6 @@ from app.services import openrouter_agent
 
 class TestOpenRouterAgent(unittest.TestCase):
     def test_sample_transaction_heuristic_fallback(self):
-        """Test transaction analysis when API key is default/unconfigured."""
         sample_tx = {
             "amount": 50000,
             "location": "Hyderabad",
@@ -23,7 +22,6 @@ class TestOpenRouterAgent(unittest.TestCase):
 
     @patch("requests.post")
     def test_openrouter_api_success_fraud(self, mock_post):
-        """Test OpenRouter API response parsing for fraud."""
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
@@ -52,7 +50,6 @@ class TestOpenRouterAgent(unittest.TestCase):
 
     @patch("requests.post")
     def test_openrouter_api_success_safe(self, mock_post):
-        """Test OpenRouter API response parsing for safe transaction."""
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {

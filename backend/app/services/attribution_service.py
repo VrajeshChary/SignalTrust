@@ -20,22 +20,18 @@ def calculate_contribution_scores(
 
     n = len(signals)
 
-    # 1. Determine ground truth target / consensus outcome
     if actual_result is not None:
         target = str(actual_result).strip().upper()
     else:
-        # Check if any signal contains embedded actual_result
         embedded_actual = next((s.get("actual_result") for s in signals if s.get("actual_result")), None)
         if embedded_actual is not None:
             target = str(embedded_actual).strip().upper()
         else:
-            # Infer consensus from majority / average score
             avg_val = sum(float(s.get("value", 0.0)) for s in signals) / n
             target = "FRAUD" if avg_val >= 0.5 else "SAFE"
 
     target_is_fraud = (target == "FRAUD")
 
-    # 2. Extract signal attributes
     names = [s.get("name", "Unknown") for s in signals]
     values = [float(s.get("value", 0.0)) for s in signals]
     predictions = []
@@ -46,7 +42,6 @@ def calculate_contribution_scores(
         else:
             predictions.append("FRAUD" if values[i] >= 0.5 else "SAFE")
 
-    # 3. Compute directional correctness & useful confidence
     useful_confidences = []
     for i in range(n):
         val = values[i]
@@ -62,7 +57,6 @@ def calculate_contribution_scores(
                 conf = max(0.0, 1.0 - val)
             useful_confidences.append(conf)
 
-    # 4. Measure marginal directional impact (leave-one-out improvement)
     v_all = sum(values) / n
     marginal_impacts = []
     for i in range(n):
@@ -74,8 +68,7 @@ def calculate_contribution_scores(
             impact = max(0.0, v_sub - v_all)
         marginal_impacts.append(impact)
 
-    # 5. Compute duplicate/sybil dilution factor
-    bandwidth = 0.15  # similarity threshold window
+    bandwidth = 0.15
     dilution_factors = []
     for i in range(n):
         if useful_confidences[i] == 0.0:
@@ -90,7 +83,6 @@ def calculate_contribution_scores(
                 sim_sum += sim
         dilution_factors.append(max(1.0, sim_sum))
 
-    # 6. Raw useful contribution = (Useful Confidence * (1 + Marginal Impact Scaling)) / Dilution
     raw_scores = []
     for i in range(n):
         if useful_confidences[i] <= 0.0:
@@ -101,7 +93,6 @@ def calculate_contribution_scores(
             score = (conf * impact_multiplier) / dilution_factors[i]
             raw_scores.append(score)
 
-    # 7. Normalize scores
     total_raw = sum(raw_scores)
     if total_raw > 0:
         normalized_scores = [round(s / total_raw, 4) for s in raw_scores]

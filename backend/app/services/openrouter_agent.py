@@ -19,14 +19,11 @@ def _get_api_key() -> Optional[str]:
 
 
 def _parse_llm_json(content: str) -> Dict[str, Any]:
-    """Extract and parse JSON object from LLM response text."""
     clean_text = content.strip()
-    # Remove markdown code block fences if present
     if clean_text.startswith("```"):
         clean_text = re.sub(r"^```(?:json)?\s*", "", clean_text, flags=re.IGNORECASE)
         clean_text = re.sub(r"\s*```$", "", clean_text)
     
-    # Extract json substring if there is surrounding text
     json_match = re.search(r"\{.*\}", clean_text, re.DOTALL)
     if json_match:
         clean_text = json_match.group(0)
@@ -39,25 +36,9 @@ def analyze_transaction(
     api_key: Optional[str] = None,
     model: str = DEFAULT_MODEL,
 ) -> Dict[str, Any]:
-    """
-    Analyzes transaction information using OpenRouter AI to detect potential fraud.
-    
-    Parameters:
-        transaction_data: Dict containing transaction details (e.g. amount, location, device_new, login_time).
-        api_key: Optional API key override. If not passed, reads OPENROUTER_API_KEY from environment.
-        model: OpenRouter model to query (defaults to meta-llama/llama-3.3-70b-instruct).
-
-    Returns:
-        Dict:
-            - agent_name: "OpenRouterFraudAgent"
-            - prediction: "FRAUD" | "SAFE"
-            - value: float (0.0 to 1.0 confidence score)
-            - reasoning: str
-    """
     key = api_key or _get_api_key()
 
     if not key:
-        # If API key is not configured, perform a heuristic baseline analysis so it does not crash
         amount = float(transaction_data.get("amount", 0))
         is_new_device = bool(transaction_data.get("device_new", False))
         login_time = str(transaction_data.get("login_time", "")).upper()
@@ -147,7 +128,6 @@ def analyze_transaction(
         }
 
     except Exception as e:
-        # Fallback with error details captured in reasoning
         return {
             "agent_name": "OpenRouterFraudAgent",
             "prediction": "FRAUD" if transaction_data.get("amount", 0) >= 20000 else "SAFE",

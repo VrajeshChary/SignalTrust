@@ -2,9 +2,8 @@ import { useState, useEffect } from 'react'
 import { getScenarios, runSimulation, resetDemo, getAgents, getDecisions, analyzeWithAI } from '../services/api'
 
 function Sandbox({ onBack }) {
-    const [mode, setMode] = useState('simulation') // 'simulation' | 'ai_analyzer'
+    const [mode, setMode] = useState('simulation')
 
-    // Simulation states
     const [scenarios, setScenarios] = useState([])
     const [selectedScenario, setSelectedScenario] = useState(null)
     const [signals, setSignals] = useState([])
@@ -13,7 +12,6 @@ function Sandbox({ onBack }) {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
 
-    // AI Fraud Analyzer states
     const [aiTx, setAiTx] = useState({
         amount: 50000,
         location: 'Hyderabad',
@@ -25,7 +23,6 @@ function Sandbox({ onBack }) {
     const [aiLoading, setAiLoading] = useState(false)
     const [aiError, setAiError] = useState(null)
 
-    // Global Ledger states
     const [agents, setAgents] = useState([])
     const [decisions, setDecisions] = useState([])
 
@@ -165,11 +162,8 @@ function Sandbox({ onBack }) {
         setAiError(null)
         try {
             await resetDemo()
-            // 1. Clear AI Council analysis result state
             setAiResult(null)
-            // 2. Clear Simulation decision state
             setResult(null)
-            // 3. Reset telemetry inputs to defaults
             setAiTx({
                 amount: 50000,
                 location: 'Hyderabad',
@@ -177,11 +171,9 @@ function Sandbox({ onBack }) {
                 login_time: '3 AM',
             })
             setAiActualResult('FRAUD')
-            // 4. Reset scenario selection
             if (scenarios.length > 0) {
                 selectScenario(scenarios[0])
             }
-            // 5. Refresh leaderboard and decisions from backend
             await refreshData()
         } catch (err) {
             console.error('Reset failed:', err)
@@ -191,7 +183,6 @@ function Sandbox({ onBack }) {
         }
     }
 
-    // Helper to merge signal evaluations with settlement data
     const getCouncilAgents = () => {
         if (!aiResult) return []
         const evaluations = aiResult.signals_evaluated || [
@@ -248,8 +239,7 @@ function Sandbox({ onBack }) {
                 </div>
             </header>
 
-            {/* Mode Switcher Toolbar */}
-            <div className="toolbar">
+                        <div className="toolbar">
                 <div className="toolbar-group">
                     <span className="panel-label">MODULE:</span>
                     <button
@@ -309,8 +299,7 @@ function Sandbox({ onBack }) {
             {error && <div className="error-banner">Simulation Error: {error}</div>}
             {aiError && <div className="error-banner">AI Error: {aiError}</div>}
 
-            {/* View 1: Multi-Agent Consensus Simulation */}
-            {mode === 'simulation' && (
+                        {mode === 'simulation' && (
                 <section className="decision-layout">
                     <div className="decision-main panel">
                         <div className="panel-header">
@@ -324,8 +313,7 @@ function Sandbox({ onBack }) {
                                 {loading ? 'CALCULATING...' : result ? result.decision : 'AWAITING INPUT'}
                             </strong>
 
-                            {/* Consensus Meter */}
-                            <div className="consensus-meter">
+                                                        <div className="consensus-meter">
                                 <div className="meter-percentage-row">
                                     <span className="panel-label">CONSENSUS CONFIDENCE</span>
                                     <span className={`meter-percentage-large ${result ? (result.decision === 'FRAUD' ? 'text-danger' : 'text-signal') : 'text-muted'}`}>
@@ -396,13 +384,10 @@ function Sandbox({ onBack }) {
                 </section>
             )}
 
-            {/* View 2: Real Multi-Agent AI Council Fraud Analyzer */}
-            {mode === 'ai_analyzer' && (
+                        {mode === 'ai_analyzer' && (
                 <>
-                    {/* Top Section: Telemetry Form + AI Council Visual Architecture */}
-                    <section className="decision-layout">
-                        {/* Left: Input telemetry form */}
-                        <div className="decision-main panel">
+                                        <section className="decision-layout">
+                                                <div className="decision-main panel">
                             <div className="panel-header">
                                 <span className="panel-label">TRANSACTION TELEMETRY INPUT</span>
                                 <span className="panel-meta">LIVE INFERENCE WORKSPACE</span>
@@ -463,8 +448,7 @@ function Sandbox({ onBack }) {
                             </div>
                         </div>
 
-                        {/* Right: Consensus Engine Decider Outcome */}
-                        <aside className="signal-panel panel">
+                                                <aside className="signal-panel panel">
                             <div className="panel-header">
                                 <span className="panel-label">RISK CONSENSUS</span>
                                 <span className="panel-meta">
@@ -495,8 +479,7 @@ function Sandbox({ onBack }) {
                                         </div>
                                     </div>
 
-                                    {/* Large Visual Meter (FRAUD = Red state / SAFE = Green state) */}
-                                    <div className="meter-scale-track large-track">
+                                                                        <div className="meter-scale-track large-track">
                                         <div className="meter-threshold-line"></div>
                                         <div
                                             className={`meter-scale-fill ${aiResult.decision?.outcome === 'FRAUD' ? 'fraud' : 'safe'}`}
@@ -510,8 +493,7 @@ function Sandbox({ onBack }) {
                                         <span className="text-danger">100% FRAUD</span>
                                     </div>
 
-                                    {/* Under meter: all 4 agents with small confidence indicators */}
-                                    <div className="council-mini-signals">
+                                                                        <div className="council-mini-signals">
                                         {councilAgents.map((ag, idx) => (
                                             <div className="council-mini-item" key={idx}>
                                                 <div className="council-mini-top">
@@ -542,8 +524,7 @@ function Sandbox({ onBack }) {
                         </aside>
                     </section>
 
-                    {/* Visual Risk Architecture Section */}
-                    <section className="panel" style={{ marginTop: '16px' }}>
+                                        <section className="panel" style={{ marginTop: '16px' }}>
                         <div className="panel-header">
                             <span className="panel-label">MULTI-AGENT RISK ARCHITECTURE</span>
                             <span className="panel-meta">4 RISK SIGNALS → SIGNALTRUST CONSENSUS ENGINE</span>
@@ -589,8 +570,7 @@ function Sandbox({ onBack }) {
                             </div>
                         </div>
 
-                        {/* 4 Agent Individual Verdict & Reasoning Cards */}
-                        {aiResult && (
+                                                {aiResult && (
                             <div className="agent-cards-grid">
                                 {councilAgents.map((ag, idx) => (
                                     <div className="agent-card" key={idx}>
@@ -642,8 +622,7 @@ function Sandbox({ onBack }) {
                         )}
                     </section>
 
-                    {/* Risk Attribution & Settlement Table */}
-                    {aiResult && (
+                                        {aiResult && (
                         <section className="ledger panel">
                             <div className="panel-header">
                                 <span className="panel-label">RISK ATTRIBUTION & SETTLEMENT LEDGER</span>
@@ -695,8 +674,7 @@ function Sandbox({ onBack }) {
                 </>
             )}
 
-            {/* Contribution Ledger (Simulation mode only) */}
-            {mode === 'simulation' && (
+                        {mode === 'simulation' && (
                 <section className="ledger panel">
                     <div className="panel-header">
                         <span className="panel-label">CONTRIBUTION LEDGER</span>
@@ -748,8 +726,7 @@ function Sandbox({ onBack }) {
                 </section>
             )}
 
-            {/* Global Reputation Leaderboard */}
-            <section className="ledger panel">
+                        <section className="ledger panel">
                 <div className="panel-header">
                     <span className="panel-label">AGENT REPUTATION LEADERBOARD</span>
                     <span className="panel-meta">{agents.length} AGENTS RANKED</span>
@@ -789,8 +766,7 @@ function Sandbox({ onBack }) {
                 )}
             </section>
 
-            {/* Global Decision Audit Ledger */}
-            <section className="ledger panel">
+                        <section className="ledger panel">
                 <div className="panel-header">
                     <span className="panel-label">DECISION AUDIT LEDGER</span>
                     <span className="panel-meta">{decisions.length} ENTRIES</span>

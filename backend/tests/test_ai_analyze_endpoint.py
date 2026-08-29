@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from app.database.database import Base, get_db
-import app.models  # ensure models are registered
+import app.models
 from app.models.agent import Agent
 from app.models.decision import Decision
 from app.main import app as fastapi_app
@@ -55,31 +55,26 @@ class TestAIAnalyzeEndpoint(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.json()
 
-        # Check top-level keys
         self.assertIn("ai_agent_result", data)
         self.assertIn("decision", data)
         self.assertIn("token_update", data)
         self.assertIn("trust_update", data)
 
-        # Check ai_agent_result structure
         ai_res = data["ai_agent_result"]
         self.assertEqual(ai_res["agent_name"], "OpenRouterFraudAgent")
         self.assertIn(ai_res["prediction"], ["FRAUD", "SAFE"])
         self.assertIsInstance(ai_res["value"], float)
         self.assertIsInstance(ai_res["reasoning"], str)
 
-        # Check decision structure
         dec = data["decision"]
         self.assertIn("outcome", dec)
         self.assertIn("consensus_score", dec)
         self.assertIn("actual_result", dec)
 
-        # Check token_update structure
         tok = data["token_update"]
         self.assertIn("tokens_change", tok)
         self.assertIn("new_balance", tok)
 
-        # Check trust_update structure
         trust = data["trust_update"]
         self.assertIn("trust_change", trust)
         self.assertIn("new_trust_score", trust)
@@ -119,7 +114,6 @@ class TestAIAnalyzeEndpoint(unittest.TestCase):
             self.assertTrue(data["token_update"]["tokens_change"].startswith("+"))
             self.assertGreater(data["token_update"]["new_balance"], 100.0)
 
-            # Verify all 4 agents appear in the settlement output
             self.assertIn("agents", data)
             settled_agents = [a["name"] for a in data["agents"]]
             self.assertEqual(len(settled_agents), 4)
